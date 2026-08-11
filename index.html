@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Pelanggaran Siswa (SIPEL)</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --bg-light: #f8f9fa;
+        }
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar-brand { font-weight: 700; letter-spacing: 0.5px; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .stat-card { border-left: 5px solid; }
+        .stat-card.primary { border-left-color: #3498db; }
+        .stat-card.danger { border-left-color: #e74c3c; }
+        .stat-card.warning { border-left-color: #f39c12; }
+        .stat-card.success { border-left-color: #2ecc71; }
+        .nav-pills .nav-link.active { background-color: var(--primary-color); }
+        .nav-pills .nav-link { color: var(--primary-color); font-weight: 600; }
+        .badge-sp0 { background-color: #2ecc71; }
+        .badge-sp1 { background-color: #f1c40f; color: #000; }
+        .badge-sp2 { background-color: #e67e22; }
+        .badge-sp3 { background-color: #e74c3c; }
+        
+        @media print {
+            .no-print { display: none !important; }
+            .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+            body { background-color: #fff !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm no-print">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="fa-solid fa-triangle-exclamation me-2 text-danger"></i>
+                <span>SIPEL <small class="text-white-50 fw-light fs-6">| Sistem Pelanggaran Siswa</small></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto nav-pills" id="pills-tab" role="tablist">
+                    <li class="nav-item me-1"><button class="nav-link text-white active" id="tab-dashboard" data-bs-toggle="pill" data-bs-target="#content-dashboard" type="button"><i class="fa-solid fa-chart-pie me-1"></i> Dashboard</button></li>
+                    <li class="nav-item me-1"><button class="nav-link text-white" id="tab-input" data-bs-toggle="pill" data-bs-target="#content-input" type="button"><i class="fa-solid fa-circle-plus me-1"></i> Catat Pelanggaran</button></li>
+                    <li class="nav-item me-1"><button class="nav-link text-white" id="tab-rekap" data-bs-toggle="pill" data-bs-target="#content-rekap" type="button"><i class="fa-solid fa-users me-1"></i> Rekapitulasi Siswa</button></li>
+                    <li class="nav-item"><button class="nav-link text-white" id="tab-log" data-bs-toggle="pill" data-bs-target="#content-log" type="button"><i class="fa-solid fa-clock-rotate-left me-1"></i> Riwayat Pelanggaran</button></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-fluid px-4 py-4">
+        <div class="tab-content" id="pills-tabContent">
+            
+            <!-- 1. DASHBOARD -->
+            <div class="tab-pane fade show active" id="content-dashboard" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-gauge me-2 text-primary"></i>Ringkasan Kedisiplinan</h4>
+                    <span class="badge bg-white text-dark border px-3 py-2 shadow-sm" id="current-date-badge"></span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="card stat-card primary p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-semibold">TOTAL SISWA TERDAFTAR</div>
+                                    <div class="fs-2 fw-bold text-dark" id="stat-total-siswa">0</div>
+                                </div>
+                                <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary"><i class="fa-solid fa-user-graduate fa-2x"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card danger p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-semibold">TOTAL INSIDEN</div>
+                                    <div class="fs-2 fw-bold text-danger" id="stat-total-insiden">0</div>
+                                </div>
+                                <div class="bg-danger bg-opacity-10 p-3 rounded-circle text-danger"><i class="fa-solid fa-triangle-exclamation fa-2x"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card warning p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-semibold">SISWA PERLU PERHATIAN (SP)</div>
+                                    <div class="fs-2 fw-bold text-warning" id="stat-siswa-sp">0</div>
+                                </div>
+                                <div class="bg-warning bg-opacity-10 p-3 rounded-circle text-warning"><i class="fa-solid fa-bullhorn fa-2x"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card success p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="text-muted small fw-semibold">KATEGORI TERBANYAK</div>
+                                    <div class="fs-5 fw-bold text-success mt-1" id="stat-top-kategori">-</div>
+                                </div>
+                                <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success"><i class="fa-solid fa-tags fa-2x"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-7">
+                        <div class="card h-100">
+                            <div class="card-header bg-transparent fw-bold text-dark d-flex justify-content-between align-items-center py-3">
+                                <span><i class="fa-solid fa-ranking-star me-2 text-danger"></i>5 Siswa Poin Pelanggaran Tertinggi</span>
+                                <small class="text-muted">Memerlukan Tindakan BK</small>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Nama Siswa</th>
+                                                <th>Kelas</th>
+                                                <th>Total Poin</th>
+                                                <th>Status SP</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="top-siswa-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <div class="card h-100 border-start border-4 border-info">
+                            <div class="card-header bg-transparent fw-bold text-dark py-3">
+                                <i class="fa-solid fa-circle-info me-2 text-info"></i>Ketentuan Poin & Tindakan
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush small">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div><span class="fw-bold">10 - 20 Poin</span><br><span class="text-muted">Peringatan lisan oleh Wali Kelas</span></div>
+                                        <span class="badge badge-sp0 rounded-pill">Aman / Teguran</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div><span class="fw-bold">25 - 45 Poin</span><br><span class="text-muted">Pemanggilan Orang Tua / SP 1</span></div>
+                                        <span class="badge badge-sp1 rounded-pill">SP 1</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div><span class="fw-bold">50 - 70 Poin</span><br><span class="text-muted">Skorsing 3 Hari / SP 2</span></div>
+                                        <span class="badge badge-sp2 rounded-pill">SP 2</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                        <div><span class="fw-bold">≥ 75 Poin</span><br><span class="text-muted">Dikembalikan ke Orang Tua / SP 3 (DO)</span></div>
+                                        <span class="badge badge-sp3 rounded-pill">SP 3</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. CATAT PELANGGARAN -->
+            <div class="tab-pane fade" id="content-input" role="tabpanel">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-danger text-white py-3">
+                                <h5 class="card-title mb-0 fw-bold"><i class="fa-solid fa-pen-to-square me-2"></i>Form Input Pelanggaran Siswa</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <form id="form-pelanggaran">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Pilih Siswa <span class="text-danger">*</span></label>
+                                            <select class="form-select" id="input-siswa" required><option value="">-- Pilih Siswa --</option></select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Jenis Pelanggaran <span class="text-danger">*</span></label>
+                                            <select class="form-select" id="input-jenis" required><option value="">-- Pilih Jenis Pelanggaran --</option></select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Tanggal Kejadian <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" id="input-tanggal" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">Pelapor (Guru Piket/BK) <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="input-pelapor" placeholder="Nama Guru Pelapor" required>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label fw-semibold">Catatan / Detail Kronologi</label>
+                                            <textarea class="form-control" id="input-catatan" rows="3" placeholder="Detail kejadian..."></textarea>
+                                        </div>
+                                        <div class="col-12 pt-2">
+                                            <button type="submit" class="btn btn-danger w-100 py-2 fw-bold"><i class="fa-solid fa-floppy-disk me-2"></i>Simpan Data Pelanggaran</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. REKAPITULASI SISWA -->
+            <div class="tab-pane fade" id="content-rekap" role="tabpanel">
+                <div class="card">
+                    <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h5 class="fw-bold mb-0"><i class="fa-solid fa-address-book me-2 text-primary"></i>Rekapitulasi Poin Siswa</h5>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="search-rekap" class="form-control form-control-sm" placeholder="Cari nama / NIS / kelas...">
+                            <button class="btn btn-sm btn-outline-secondary no-print" onclick="window.print()"><i class="fa-solid fa-print me-1"></i> Cetak</button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>NIS</th>
+                                        <th>Nama Siswa</th>
+                                        <th>Kelas</th>
+                                        <th>Kontak Ortu</th>
+                                        <th>Total Insiden</th>
+                                        <th>Total Poin</th>
+                                        <th>Status Sanksi</th>
+                                        <th class="text-center no-print">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rekap-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. RIWAYAT LOG PELANGGARAN -->
+            <div class="tab-pane fade" id="content-log" role="tabpanel">
+                <div class="card">
+                    <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <h5 class="fw-bold mb-0"><i class="fa-solid fa-list-check me-2 text-danger"></i>Riwayat Catatan Pelanggaran</h5>
+                        <input type="text" id="search-log" class="form-control form-control-sm w-auto" placeholder="Cari di riwayat...">
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Siswa</th>
+                                        <th>Kelas</th>
+                                        <th>Pelanggaran</th>
+                                        <th>Kategori</th>
+                                        <th>Poin</th>
+                                        <th>Pelapor</th>
+                                        <th class="no-print">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="log-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal Detail Siswa / Cetak Surat -->
+    <div class="modal fade" id="modalDetail" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-file-invoice me-2"></i>Detail & Laporan BK Siswa</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4" id="modal-detail-body"></div>
+                <div class="modal-footer no-print">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print me-1"></i> Cetak Laporan / Surat SP</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Bundle & Application Logic -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.bundle.min.js"></script>
+    <script>
+        const defaultSiswa = [
+            { id: 1, nis: "1001", nama: "Ahmad Dani", kelas: "XI RPL 1", ortu: "081234567890" },
+            { id: 2, nis: "1002", nama: "Siti Nurhaliza", kelas: "X TKJ 2", ortu: "089876543210" },
+            { id: 3, nis: "1003", nama: "Budi Santoso", kelas: "XII MM 1", ortu: "085678901234" }
+        ];
+
+        const defaultJenis = [
+            { id: 1, nama: "Terlambat Masuk Sekolah (<15 Menit)", kategori: "Ringan", poin: 5 },
+            { id: 2, nama: "Seragam Tidak Lengkap / Atribut Kurang", kategori: "Ringan", poin: 10 },
+            { id: 3, nama: "Rambut Panjang / Tidak Rapi (Siswa Laki-laki)", kategori: "Ringan", poin: 10 },
+            { id: 4, nama: "Meninggalkan Kelas Tanpa Izin (Bolos)", kategori: "Sedang", poin: 20 },
+            { id: 5, nama: "Membawa / Merokok di Area Sekolah", kategori: "Sedang", poin: 35 },
+            { id: 6, nama: "Tawuran / Perkelahian Fisik", kategori: "Berat"
